@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "setup": "npx @yarahdev/cli storage create-bucket provider-images --public && npx @yarahdev/cli storage create-bucket service-images --public"
+    "setup": "npx @yarahdev/cli storage create-bucket provider-images --public && npx @yarahdev/cli storage create-bucket service-images --public",
+    "test": "vitest run"
   },
   "dependencies": {
     "@yarahdev/sdk": "^1.5.2",
