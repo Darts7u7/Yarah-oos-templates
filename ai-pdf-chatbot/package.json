@@ -12,8 +12,8 @@
     "test": "node --import tsx --test scripts/*.test.mjs"
   },
   "dependencies": {
-    "@yarahdev/sdk": "^1.5.2",
     "@radix-ui/react-slot": "^1.2.4",
+    "@yarahdev/sdk": "^1.5.2",
     "better-auth": "^1.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -22,8 +22,6 @@
     "markmap-lib": "^0.18.12",
     "markmap-view": "^0.18.12",
     "next": "16.2.0",
-    "next-themes": "^0.4.6",
-    "pdfjs-dist": "^5.7.284",
     "pg": "^8.13.0",
     "posthog-js": "^1.383.3",
     "posthog-node": "^5.36.8",
