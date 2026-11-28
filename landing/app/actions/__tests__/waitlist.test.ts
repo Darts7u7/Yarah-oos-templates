@@ -2,9 +2,10 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 const insertMock = vi.fn();
 const fromMock = vi.fn(() => ({ insert: insertMock }));
+const clientMock = vi.fn(() => ({ database: { from: fromMock } }));
 
 vi.mock('@/lib/yarah', () => ({
-  getYarahServerClient: () => ({ database: { from: fromMock } }),
+  getYarahServerClient: () => clientMock(),
 }));
 
 import { submitWaitlist } from '../waitlist';
@@ -19,6 +20,7 @@ describe('submitWaitlist', () => {
   beforeEach(() => {
     insertMock.mockReset();
     fromMock.mockClear();
+    clientMock.mockClear();
   });
 
   it('rejects empty email', async () => {
@@ -56,6 +58,19 @@ describe('submitWaitlist', () => {
   it('returns generic error on other SDK errors', async () => {
     insertMock.mockResolvedValueOnce({ data: null, error: { code: '42501', message: 'denied' } });
     const result = await submitWaitlist({ ok: false }, fd({ email: 'a@b.com' }));
+    expect(result).toEqual({ ok: false, error: 'Something went wrong. Please try again.' });
+  });
+
+  it('returns a recoverable error when client configuration fails', async () => {
+    clientMock.mockImplementationOnce(() => { throw new Error('Missing configuration'); });
+    const result = await submitWaitlist({ ok: false }, fd({ email: 'jane@example.com' }));
+    expect(result).toEqual({ ok: false, error: 'Something went wrong. Please try again.' });
+    expect(fromMock).not.toHaveBeenCalled();
+  });
+
+  it('returns a recoverable error when the request throws', async () => {
+    insertMock.mockRejectedValueOnce(new Error('Network unavailable'));
+    const result = await submitWaitlist({ ok: false }, fd({ email: 'jane@example.com' }));
     expect(result).toEqual({ ok: false, error: 'Something went wrong. Please try again.' });
   });
 

@@ -21,14 +21,19 @@ export async function submitWaitlist(
     return { ok: false, error: 'Enter a valid email.' };
   }
 
-  const yarah = getYarahServerClient();
-  const { error } = await yarah.database.from('waitlist').insert([{ email, source }]);
+  try {
+    const yarah = getYarahServerClient();
+    const { error } = await yarah.database.from('waitlist').insert([{ email, source }]);
 
-  if (error?.code === '23505') {
-    return { ok: true, message: "You're already on the list." };
+    if (error?.code === '23505') {
+      return { ok: true, message: "You're already on the list." };
+    }
+    if (!error) {
+      return { ok: true, message: "You're in — we'll be in touch soon." };
+    }
+  } catch {
+    // Configuration and transport failures must leave the form usable.
   }
-  if (error) {
-    return { ok: false, error: 'Something went wrong. Please try again.' };
-  }
-  return { ok: true, message: "You're in — we'll be in touch soon." };
+
+  return { ok: false, error: 'Something went wrong. Please try again.' };
 }
